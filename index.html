@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc Nghiệm Mô Học: Mô Sụn và Mô Xương - BỘ 2 (50 Câu)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* CSS Variables */
+        :root {
+            --primary-color: #007bff; /* Xanh dương chủ đạo */
+            --secondary-color: #6c757d; /* Xám cho điểm nhấn */
+            --success-color: #28a745; /* Xanh lá */
+            --danger-color: #dc3545; /* Đỏ */
+            --neutral-bg: #f8f9fa; /* Nền xám nhạt */
+            --card-bg: #ffffff;
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+            --border-radius: 12px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--neutral-bg);
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+            transition: background-color 0.3s;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            gap: 30px;
+        }
+
+        /* --- Main Quiz Area --- */
+        .quiz-content {
+            flex: 3;
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 10px;
+            border-bottom: 4px solid var(--secondary-color);
+            padding-bottom: 15px;
+            font-size: 2.2em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 40px;
+            font-style: italic;
+        }
+
+        /* --- Result Area --- */
+        #result-area {
+            background: linear-gradient(135deg, #e7f3ff 0%, #e9ffe7 100%);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            margin-bottom: 40px;
+            text-align: center;
+            border: 2px solid var(--primary-color);
+            display: none; /* Ẩn mặc định */
+            box-shadow: 0 4px 10px rgba(0, 123, 255, 0.2);
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .score-display {
+            font-size: 3em;
+            font-weight: 800;
+            color: var(--success-color);
+            margin: 15px 0;
+        }
+
+        .score-bar-container {
+            height: 25px;
+            background-color: #bdc3c7;
+            border-radius: 12px;
+            margin: 15px 25%;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .score-bar {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 1s ease-in-out, background-color 0.5s;
+        }
+
+        /* --- Question List --- */
+        .question-item {
+            margin-bottom: 35px;
+            padding: 25px;
+            border: 1px solid #dcdde1;
+            border-radius: var(--border-radius);
+            background-color: #fdfdfd;
+            transition: all 0.3s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        
+        .question-item:hover {
+            border-color: #b2bec3;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .q-text {
+            font-size: 1.25em;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option-btn {
+            padding: 15px 20px;
+            border: 2px solid #ecf0f1;
+            border-radius: 10px;
+            background-color: white;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1.05em;
+            transition: all 0.2s;
+            color: #34495e;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-btn:hover:not(.disabled) {
+            border-color: var(--primary-color);
+            background-color: #f4f6f7;
+            transform: translateY(-2px);
+        }
+
+        .option-btn .letter {
+            font-weight: bold;
+            margin-right: 15px;
+            width: 30px;
+            height: 30px;
+            background-color: #adb5bd;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1em;
+            flex-shrink: 0; /* Ngăn chặn co lại */
+        }
+
+        /* States */
+        .option-btn.selected {
+            border-color: var(--primary-color);
+            background-color: #e6f2ff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.3);
+        }
+        .option-btn.selected .letter {
+            background-color: var(--primary-color);
+        }
+
+        .option-btn.correct {
+            border-color: var(--success-color) !important;
+            background-color: #d4edda !important;
+            color: #155724;
+            font-weight: 600;
+        }
+        .option-btn.correct .letter {
+            background-color: var(--success-color) !important;
+        }
+
+        .option-btn.incorrect {
+            border-color: var(--danger-color) !important;
+            background-color: #f8d7da !important;
+            color: #721c24;
+        }
+        .option-btn.incorrect .letter {
+            background-color: var(--danger-color) !important;
+        }
+
+        .option-btn.disabled {
+            cursor: not-allowed;
+            opacity: 0.9;
+        }
+
+        /* --- Explanation --- */
+        .explanation {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #e6f2ff; /* Xanh nhạt */
+            border-left: 6px solid var(--primary-color);
+            border-radius: 8px;
+            font-size: 1em;
+            line-height: 1.5;
+            display: none; /* Ẩn mặc định */
+            color: #004085;
+        }
+        .explanation strong {
+            color: var(--primary-color);
+        }
+
+        .toggle-exp-btn {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            cursor: pointer;
+            font-weight: 700;
+            margin-top: 15px;
+            padding: 8px 0;
+            display: block;
+            transition: color 0.2s;
+        }
+        
+        .toggle-exp-btn:hover {
+            color: #0056b3;
+            text-decoration: underline;
+        }
+        .toggle-exp-btn i {
+            margin-right: 8px;
+        }
+
+        /* --- Sidebar Navigation --- */
+        .sidebar {
+            flex: 1;
+            min-width: 250px;
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+            max-height: 450px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .nav-item {
+            width: 100%;
+            aspect-ratio: 1;
+            background-color: #adb5bd;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            color: white;
+            text-decoration: none;
+            transition: transform 0.1s, background-color 0.3s;
+        }
+
+        .nav-item:hover {
+            background-color: #95a5a6;
+            transform: scale(1.05);
+        }
+        
+        .nav-item.answered { background-color: var(--primary-color); }
+        .nav-item.correct { background-color: var(--success-color); }
+        .nav-item.incorrect { background-color: var(--danger-color); }
+
+        .action-btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.15em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+            color: white;
+            margin-top: 15px;
+            box-shadow: 0 4px #0056b3;
+        }
+        .action-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px #0056b3;
+        }
+
+        #submit-btn { background-color: var(--primary-color); }
+        #submit-btn:hover { background-color: #0056b3; }
+        #submit-btn:active { box-shadow: 0 4px #0056b3; }
+
+        #reset-btn { background-color: var(--secondary-color); display: none; }
+        #reset-btn:hover { background-color: #5a6268; }
+        #reset-btn:active { box-shadow: 0 4px #5a6268; }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .app-container { gap: 20px; }
+            .quiz-content { padding: 30px; }
+            .sidebar { min-width: 200px; }
+            .nav-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .app-container { flex-direction: column; padding: 10px; }
+            .quiz-content { padding: 20px; order: 2; }
+            .sidebar { position: static; width: 100%; order: 1; margin-bottom: 20px; }
+            .nav-grid { grid-template-columns: repeat(10, 1fr); max-height: 200px; }
+            .score-bar-container { margin: 15px 10%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="quiz-content">
+        <h1>TRẮC NGHIỆM MÔ HỌC: MÔ SỤN VÀ MÔ XƯƠNG - BỘ 2 (50 CÂU)</h1>
+        <p class="subtitle"><i class="fas fa-bone"></i> Tập trung vào chi tiết cấu tạo, cơ chế cốt hóa và liền xương.</p>
+
+        <div id="result-area">
+            <h2><i class="fas fa-trophy"></i> KẾT QUẢ CỦA BẠN</h2>
+            <div class="score-display" id="score-text">0/50</div>
+            <div class="score-bar-container">
+                <div class="score-bar" id="score-bar"></div>
+            </div>
+            <p id="score-message" style="font-size: 1.1em; font-weight: 600; color: var(--primary-color);"></p>
+        </div>
+
+        <div id="questions-container">
+            </div>
+    </div>
+
+    <div class="sidebar">
+        <h3 style="text-align: center;"><i class="fas fa-list-ol"></i> Danh sách câu hỏi</h3>
+        <div class="nav-grid" id="nav-grid">
+            </div>
+        <button id="submit-btn" class="action-btn" onclick="submitQuiz()">
+            <i class="fas fa-paper-plane"></i> NỘP BÀI
+        </button>
+        <button id="reset-btn" class="action-btn" onclick="resetQuiz()">
+            <i class="fas fa-redo"></i> LÀM LẠI BÀI
+        </button>
+    </div>
+</div>
+
+<script>
+    // Dữ liệu 50 câu hỏi MÔ SỤN - XƯƠNG (Bộ 2)
+    const quizData = [
+        // 1. Mô Sụn: Cấu tạo và Phân loại (15 Qs)
+        {
+            q: "Khi nhuộm H.E (Hematoxylin và Eosin), chất căn bản của sụn trong có tính ưa base (bắt màu xanh tím) chủ yếu là do sự hiện diện của hợp chất nào?",
+            a: ["Sợi collagen Type II", "Acid hyaluronic", "Acid chondroitin sulfuric", "Cartilagein"],
+            correct: 2,
+            desc: "Chất căn bản sụn trong chứa nhiều Acid Chondroitin Sulfuric, đây là một Glycosaminoglycan tích điện âm mạnh, làm cho chất căn bản có tính ưa base."
+        },
+        {
+            q: "Vùng chất căn bản nào của sụn trong được tổng hợp bởi tế bào sụn vừa mới sinh ra và có nồng độ Glycosaminoglycan cao nhất?",
+            a: ["Vùng quanh tế bào (Territorial matrix)", "Vùng gian tế bào (Interterritorial matrix)", "Màng sụn", "Vùng dự trữ"],
+            correct: 0,
+            desc: "Vùng quanh tế bào (Vòng sụn) là phần chất căn bản mới và giàu acid chondroitin sulfuric nhất, bao quanh trực tiếp tế bào sụn."
+        },
+        {
+            q: "Trong quá trình phát triển sụn theo kiểu **bồi đắp** (Appositional growth), sự biệt hóa tế bào xảy ra theo chuỗi nào?",
+            a: ["Tế bào sụn $\\to$ Tế bào sinh sụn $\\to$ Tế bào sụn non", "Nguyên bào sợi $\\to$ Tế bào sinh sụn $\\to$ Tế bào sụn", "Tế bào gốc trung mô $\\to$ Tế bào sinh sụn $\\to$ Tế bào sụn non", "Tế bào sinh sụn $\\to$ Tế bào sụn non $\\to$ Tế bào sụn trưởng thành"],
+            correct: 3,
+            desc: "Tế bào sinh sụn (Osteoprogenitor cell) ở lớp trong màng sụn phân chia và biệt hóa thành Tế bào sụn non, sau đó thành Tế bào sụn trưởng thành, giúp sụn to ra theo chiều ngang."
+        },
+        {
+            q: "Sụn nào được tìm thấy ở các vị trí tiếp giáp giữa gân/dây chằng và xương, giúp giảm lực căng và chịu áp lực lớn?",
+            a: ["Sụn trong", "Sụn chun", "Sụn xơ", "Sụn phì đại"],
+            correct: 2,
+            desc: "Sụn xơ (Fibrocartilage) có nhiều bó sợi Collagen Type I, được tìm thấy ở những nơi chịu lực căng và nén ép mạnh như đĩa đệm, khớp xương cùng."
+        },
+        {
+            q: "Các tế bào sụn trưởng thành trong sụn trong có hình dạng như thế nào?",
+            a: ["Hình thoi, dẹt", "Hình sao, nhiều nhánh", "Hình cầu hoặc đa diện", "Hình khối vuông"],
+            correct: 2,
+            desc: "Tế bào sụn trưởng thành thường có hình cầu hoặc đa diện, nằm trong hốc sụn."
+        },
+        {
+            q: "Màng sụn (Perichondrium) được chia thành hai lớp: lớp ngoài có chức năng bảo vệ và lớp trong có chức năng gì?",
+            a: ["Chứa mạch máu để nuôi dưỡng sụn", "Chứa các bó sợi chun (Elastin)", "Chứa các tế bào sinh sụn", "Tạo ra chất căn bản của sụn"],
+            correct: 2,
+            desc: "Lớp trong (lớp tế bào/sinh sụn) của màng sụn chứa Tế bào sinh sụn, có vai trò phát triển sụn theo kiểu bồi đắp."
+        },
+        {
+            q: "Sụn nào có sự sắp xếp các tế bào sụn **thành hàng dài** xen kẽ với các bó sợi Collagen Type I dày đặc?",
+            a: ["Sụn trong", "Sụn chun", "Sụn xơ", "Sụn nối"],
+            correct: 2,
+            desc: "Sụn xơ là loại sụn có sự sắp xếp đặc trưng của tế bào sụn thành hàng dọc theo hướng của các bó sợi collagen, tăng cường khả năng chịu lực kéo."
+        },
+        {
+            q: "Đặc điểm nào của sụn trong là cơ sở để nó được gọi là mô 'trơ', dễ bị hoại tử khi tổn thương?",
+            a: ["Chất căn bản dồi dào", "Có màng sụn", "Không có mạch máu", "Giàu tế bào sụn"],
+            correct: 2,
+            desc: "Mô sụn là loại mô không có mạch máu và thần kinh, việc nuôi dưỡng dựa vào thẩm thấu, làm cho quá trình sửa chữa và phục hồi diễn ra chậm chạp."
+        },
+        {
+            q: "Trong sụn chun, thành phần nào giúp sụn có khả năng đàn hồi và phục hồi hình dạng nhanh chóng sau khi bị biến dạng?",
+            a: ["Sợi collagen Type II", "Sợi võng", "Bó sợi chun (Elastin)", "Cartilagein"],
+            correct: 2,
+            desc: "Sụn chun chứa mạng lưới bó sợi chun dày đặc, cho phép sụn co giãn và hồi phục hình dạng (ví dụ: vành tai, nắp thanh quản)."
+        },
+        {
+            q: "Nhóm tế bào sụn đẳng hình (Isogenous group) là bằng chứng của quá trình phát triển sụn nào?",
+            a: ["Phát triển sụn bồi đắp", "Phát triển sụn gian bào", "Canxi hóa sụn", "Cốt hóa trên mô hình sụn"],
+            correct: 1,
+            desc: "Nhóm tế bào sụn đẳng hình được hình thành do sự phân bào của một tế bào sụn duy nhất bên trong hốc sụn, đẩy chất căn bản ra xa, là đặc điểm của phát triển sụn gian bào."
+        },
+        {
+            q: "Trường hợp nào sau đây **không** có màng sụn bao quanh?",
+            a: ["Sụn khí quản", "Sụn sườn", "Sụn vành tai", "Sụn khớp"],
+            correct: 3,
+            desc: "Sụn khớp là một loại sụn trong nhưng không có màng sụn bao quanh, nó được nuôi dưỡng chủ yếu bằng dịch khớp (Synovial fluid) và từ xương bên dưới."
+        },
+        {
+            q: "Tế bào sụn nằm trong hốc sụn (Lacunae) có hình dạng như thế nào khi nằm sát lớp ngoài của màng sụn?",
+            a: ["Dẹt, hình thoi", "Hình cầu", "Hình đa diện", "Hình khối vuông"],
+            correct: 0,
+            desc: "Các tế bào sụn non, mới biệt hóa từ tế bào sinh sụn ở gần màng sụn, thường có hình dạng dẹt, hình thoi."
+        },
+        {
+            q: "Loại sụn nào trong cơ thể trưởng thành thường xuyên bị canxi hóa như một phần của quá trình lão hóa bình thường?",
+            a: ["Sụn chun", "Sụn xơ", "Sụn trong (ở sụn sườn và thanh quản)", "Sụn khớp"],
+            correct: 2,
+            desc: "Sụn trong, đặc biệt là sụn sườn và sụn thanh quản, thường bị canxi hóa dần theo tuổi tác, làm giảm tính linh hoạt."
+        },
+        {
+            q: "Tế bào sụn có chức năng chính là gì?",
+            a: ["Phá hủy mô sụn", "Tổng hợp và duy trì chất nền sụn", "Tham gia vào quá trình tiêu hóa", "Vận chuyển oxy"],
+            correct: 1,
+            desc: "Tế bào sụn là những tế bào chuyên biệt có nhiệm vụ tổng hợp và duy trì chất nền sụn, bao gồm sợi collagen và chất căn bản giàu GAGs."
+        },
+        {
+            q: "Vị trí nào trong cơ thể người trưởng thành còn tồn tại sụn trong có khả năng tăng trưởng kéo dài, là một cấu trúc thuộc xương dài?",
+            a: ["Sụn khí quản", "Sụn vành tai", "Sụn chêm", "Băng sụn nối (Sụn tăng trưởng)"],
+            correct: 3,
+            desc: "Băng sụn nối (Growth plate) là cấu trúc sụn trong chịu trách nhiệm cho sự dài ra của xương, nhưng sẽ đóng lại khi trưởng thành."
+        },
+
+        // 2. Mô Xương: Cấu tạo và Phân loại (15 Qs)
+        {
+            q: "Màng trong xương (Endosteum) lót các cấu trúc nào sau đây?",
+            a: ["Chỉ lót mặt ngoài thân xương", "Lót mặt ngoài và mặt trong bè xương", "Lót bề mặt ống tủy và các ống Havers", "Chỉ lót sụn khớp"],
+            correct: 2,
+            desc: "Màng trong xương lót tất cả các bề mặt bên trong của xương, bao gồm khoang tủy, bề mặt bè xương và các ống Havers."
+        },
+        {
+            q: "Trong xương đặc, các lá xương vòng ngoài (Outer circumferential lamellae) được hình thành nhờ hoạt động của cấu trúc nào?",
+            a: ["Tủy xương", "Màng trong xương", "Lớp trong của màng xương (lớp sinh cốt)", "Huỷ cốt bào"],
+            correct: 2,
+            desc: "Lá xương vòng ngoài được hình thành bởi hoạt động tạo cốt bào của lớp trong màng xương, nằm song song với bề mặt ngoài của thân xương."
+        },
+        {
+            q: "Tế bào nào có bào tương chứa nhiều túi và không bào, và được coi là đại diện cho hệ đơn nhân - đại thực bào trong mô xương?",
+            a: ["Tạo cốt bào (Osteoblast)", "Tế bào xương (Osteocyte)", "Huỷ cốt bào (Osteoclast)", "Tế bào sinh xương"],
+            correct: 2,
+            desc: "Huỷ cốt bào là tế bào khổng lồ, nhiều nhân, nguồn gốc từ hệ đại thực bào, với nhiều túi tiêu hóa và có 'bờ diềm' chuyên biệt cho chức năng tiêu hủy."
+        },
+        {
+            q: "Thành phần hữu cơ (Ossein) của chất căn bản xương đóng vai trò chính nào?",
+            a: ["Cung cấp độ cứng", "Tạo độ dẻo và đàn hồi", "Lưu trữ Canxi", "Tham gia vào quá trình cốt hóa"],
+            correct: 1,
+            desc: "Ossein (chủ yếu là Collagen Type I) cung cấp độ dẻo và đàn hồi cho xương, trong khi muối Canxi cung cấp độ cứng."
+        },
+        {
+            q: "Sự liên lạc giữa các tế bào xương (Osteocyte) với nhau và với mạch máu là nhờ cấu trúc nào?",
+            a: ["Ống Havers", "Ống Volkmann", "Tiểu quản xương (Canaliculi)", "Hốc xương (Lacunae)"],
+            correct: 2,
+            desc: "Các nhánh bào tương của tế bào xương nằm trong Tiểu quản xương, nối với nhau bằng mối nối khe để trao đổi chất và nhận dinh dưỡng từ mạch máu."
+        },
+        {
+            q: "Trong Hệ thống Havers, **Ống Volkmann** khác với **Ống Havers** ở đặc điểm nào?",
+            a: ["Chỉ chứa thần kinh", "Không được bao quanh bởi lá xương đồng tâm", "Chỉ chứa tế bào xương", "Chạy dọc theo trục xương"],
+            correct: 1,
+            desc: "Ống Volkmann là kênh ngang hoặc chéo, không được bao quanh bởi lá xương đồng tâm và có chức năng nối các ống Havers với nhau."
+        },
+        {
+            q: "Tiền chất xương (Osteoid) là lớp chất nền hữu cơ chưa khoáng hóa được tổng hợp bởi tế bào nào?",
+            a: ["Tế bào xương", "Huỷ cốt bào", "Tạo cốt bào", "Tế bào sinh xương"],
+            correct: 2,
+            desc: "Tiền chất xương là chất hữu cơ (Collagen Type I, protein không collagen) được Tạo cốt bào tiết ra trước khi xảy ra quá trình khoáng hóa (Canxi hóa)."
+        },
+        {
+            q: "Xương nào thường được hình thành qua cơ chế **cốt hóa trong màng** và có sự sắp xếp sợi collagen **ngẫu nhiên**?",
+            a: ["Xương lá", "Xương đặc", "Xương nguyên phát (Xương lưới)", "Xương thứ phát"],
+            correct: 2,
+            desc: "Xương nguyên phát (xương lưới) là xương đầu tiên được hình thành trong cả hai kiểu cốt hóa và trong quá trình liền xương, có đặc điểm sắp xếp sợi collagen ngẫu nhiên."
+        },
+        {
+            q: "Các lá xương gian Havers (Interstitial lamellae) trong xương đặc có ý nghĩa gì về mặt mô học?",
+            a: ["Là những lá xương mới hình thành", "Là phần còn sót lại của các Hệ thống Havers đã bị Huỷ cốt bào phá hủy", "Là lá xương được hình thành từ màng xương", "Chỉ có ở xương xốp"],
+            correct: 1,
+            desc: "Chúng là tàn dư của các hệ thống Havers cũ đã bị tiêu hủy một phần trong quá trình sửa sang và tái tạo xương."
+        },
+        {
+            q: "Lớp nào của xương chứa các Tinh thể Hydroxyapatite, chịu trách nhiệm chính về độ cứng và khả năng chống nén ép?",
+            a: ["Tiền chất xương (Osteoid)", "Tủy xương", "Chất căn bản vô cơ (Muối Canxi)", "Chất căn bản hữu cơ (Ossein)"],
+            correct: 2,
+            desc: "Khoảng $65\\%$ chất gian bào xương là chất vô cơ, chủ yếu là Tinh thể Hydroxyapatite, giúp xương cứng chắc."
+        },
+        {
+            q: "Tế bào nào sau đây có khả năng biệt hóa thành Tạo cốt bào (Osteoblast)?",
+            a: ["Tế bào sụn", "Đại thực bào", "Tế bào sinh xương (Osteoprogenitor cell)", "Tế bào lót xương"],
+            correct: 2,
+            desc: "Tế bào sinh xương là tế bào gốc trung mô có khả năng biệt hóa thành Tạo cốt bào khi cần thiết (ví dụ: trong quá trình cốt hóa hoặc liền xương)."
+        },
+        {
+            q: "Vùng nào trên bề mặt Huỷ cốt bào gắn với xương và tiết enzyme/acid để tiêu hủy xương?",
+            a: ["Hốc Howship", "Bờ diềm (Ruffled border)", "Hốc xương", "Màng trong xương"],
+            correct: 1,
+            desc: "Bờ diềm là vùng màng tế bào gấp nếp, nơi Huỷ cốt bào bám vào bề mặt xương và giải phóng các chất cần thiết cho sự tiêu hủy chất nền xương."
+        },
+        {
+            q: "Xương xốp có cấu trúc phù hợp nhất cho vai trò nào?",
+            a: ["Chịu lực xoắn và lực kéo", "Dự trữ tủy xương và giảm trọng lượng xương", "Tạo thành xương dài", "Hình thành các ống Havers"],
+            correct: 1,
+            desc: "Xương xốp được tạo thành từ mạng lưới bè xương mỏng, tạo khoảng trống cho tủy xương, đồng thời giảm trọng lượng và chịu lực theo nhiều hướng."
+        },
+        {
+            q: "Trong một Hệ thống Havers hoàn chỉnh, lá xương ở vị trí nào có tuổi đời mới nhất?",
+            a: ["Lá xương vòng ngoài", "Lá xương vòng trong", "Lá xương gần ống Havers nhất", "Lá xương gian Havers"],
+            correct: 2,
+            desc: "Sự tạo xương trong Hệ thống Havers diễn ra từ ngoài vào trong, nên lá xương gần ống Havers nhất là lá xương được hình thành sau cùng."
+        },
+        {
+            q: "Tế bào lót xương (Bone-lining cell) là loại tế bào nào ở trạng thái không hoạt động?",
+            a: ["Tế bào sinh xương", "Tạo cốt bào", "Huỷ cốt bào", "Tế bào sợi"],
+            correct: 1,
+            desc: "Tế bào lót xương là các Tạo cốt bào đã nghỉ ngơi (không hoạt động tạo xương) và trải dẹt trên bề mặt xương, có vai trò duy trì chất nền xương."
+        },
+
+        // 3. Phát triển và Cốt hóa (10 Qs)
+        {
+            q: "Trong quá trình cốt hóa trên mô hình sụn, sự canxi hóa chất căn bản sụn xảy ra ở vùng nào trước khi tế bào sụn bị chết?",
+            a: ["Vùng tăng sinh", "Vùng sụn phì đại (Hypertrophy zone)", "Vùng dự trữ", "Vùng cốt hóa"],
+            correct: 1,
+            desc: "Ở vùng sụn phì đại, tế bào sụn lớn lên, chèn ép chất căn bản, sau đó chất căn bản bị canxi hóa trước khi các tế bào sụn này chết đi (theo chương trình)."
+        },
+        {
+            q: "Sự dài ra của xương dài (Linear growth) chỉ diễn ra cho đến khi cấu trúc sụn nào biến mất hoàn toàn?",
+            a: ["Sụn khớp", "Sụn khí quản", "Băng sụn nối (Đĩa sụn tăng trưởng)", "Sụn xơ đĩa đệm"],
+            correct: 2,
+            desc: "Khi băng sụn nối cốt hóa hoàn toàn và đóng lại, sự dài ra của xương dài kết thúc, chỉ còn lại vệt sụn (Epiphyseal line)."
+        },
+        {
+            q: "Trung tâm cốt hóa **thứ phát** (Secondary ossification center) thường xuất hiện ở vị trí nào của xương dài?",
+            a: ["Màng xương", "Trung tâm thân xương", "Đầu xương (Epiphysis)", "Ống tủy"],
+            correct: 2,
+            desc: "Trung tâm cốt hóa nguyên phát ở thân xương, còn trung tâm cốt hóa thứ phát xuất hiện ở đầu xương, hình thành mô xương xốp (Epiphyseal bone)."
+        },
+        {
+            q: "Trong quá trình cốt hóa trên mô hình sụn, 'Chồi mạch máu' (Periosteal bud) xâm nhập vào trung tâm thân xương mang theo những loại tế bào nào để khởi động quá trình thay thế sụn bằng xương?",
+            a: ["Tế bào sụn và tế bào sợi", "Tế bào sinh xương và Huỷ cốt bào", "Tế bào mỡ và tế bào máu", "Chỉ có tế bào nội mô mạch máu"],
+            correct: 1,
+            desc: "Chồi mạch máu mang theo các tế bào tiền tạo cốt bào (biến thành tế bào sinh xương) và Huỷ cốt bào để bắt đầu quá trình tạo xương và phá hủy sụn."
+        },
+        {
+            q: "Trong quá trình cốt hóa trong màng, các **Trung tâm cốt hóa** (Ossification centers) đầu tiên được hình thành là gì?",
+            a: ["Những bè xương nguyên phát", "Các Hệ thống Havers", "Mô hình sụn đã canxi hóa", "Ống tủy xương"],
+            correct: 0,
+            desc: "Các trung tâm cốt hóa là nơi các tế bào trung mô biệt hóa thành Tạo cốt bào và bắt đầu tiết Tiền chất xương (Osteoid), tạo ra bè xương nguyên phát đầu tiên."
+        },
+        {
+            q: "Sự to ra của xương theo chu vi (đường kính) là kết quả của quá trình nào?",
+            a: ["Phát triển sụn gian bào", "Cốt hóa trên mô hình sụn", "Hoạt động tạo xương của màng xương", "Tái hấp thu xương ở đầu xương"],
+            correct: 2,
+            desc: "Lớp sinh cốt (trong) của màng xương hoạt động tạo ra các lá xương vòng ngoài, làm tăng chu vi của xương."
+        },
+        {
+            q: "Vùng nào của băng sụn nối có sự sắp xếp tế bào sụn thành cột rõ rệt?",
+            a: ["Vùng dự trữ (Reserve zone)", "Vùng tăng sinh (Proliferation zone)", "Vùng sụn phì đại", "Vùng cốt hóa"],
+            correct: 1,
+            desc: "Ở vùng tăng sinh, tế bào sụn phân bào mạnh mẽ và sắp xếp thành các cột dọc song song, là yếu tố quyết định chiều dài xương."
+        },
+        {
+            q: "Sự khác biệt cơ bản giữa **Xương nguyên phát** được hình thành trong quá trình cốt hóa và **Xương thứ phát** trưởng thành là gì?",
+            a: ["Xương nguyên phát không có mạch máu", "Xương nguyên phát có chất căn bản vô cơ nhiều hơn", "Xương nguyên phát có sợi Collagen sắp xếp ngẫu nhiên (xương lưới)", "Xương nguyên phát chỉ có ở xương xốp"],
+            correct: 2,
+            desc: "Xương nguyên phát (xương lưới) có bó sợi Collagen sắp xếp hỗn loạn, kém chịu lực, sẽ được thay thế bằng xương thứ phát (xương lá) có cấu trúc tổ chức hơn."
+        },
+        {
+            q: "Vai trò của Huỷ cốt bào trong quá trình cốt hóa xương dài (Endochondral ossification) là gì?",
+            a: ["Kích thích tế bào sụn tăng sinh", "Tiêu hủy các bè sụn canxi hóa", "Tổng hợp Tiền chất xương", "Duy trì sự dinh dưỡng của tế bào xương"],
+            correct: 1,
+            desc: "Huỷ cốt bào phá hủy các chất nền sụn canxi hóa để mở đường cho sự tạo xương mới và tạo ra khoang tủy."
+        },
+        {
+            q: "Hiện tượng nào xảy ra đối với tế bào sụn ở Vùng sụn phì đại (Hypertrophy zone) trước khi chúng biến mất?",
+            a: ["Chúng ngừng hoạt động", "Chúng chuyển thành tế bào xương", "Chúng phình to và chết theo chương trình (Apoptosis)", "Chúng bắt đầu phân bào mạnh mẽ"],
+            correct: 2,
+            desc: "Tế bào sụn phì đại (to ra) và chết đi, để lại khung chất căn bản sụn đã canxi hóa làm khuôn cho quá trình tạo xương."
+        },
+
+        // 4. Liền xương và Chức năng/Liên hệ (10 Qs)
+        {
+            q: "Ngay sau khi xương gãy, giai đoạn đầu tiên theo tài liệu là gì?",
+            a: ["Hình thành mô hạt", "Hình thành Can xơ-sụn", "Hình thành cục máu đông tại chỗ gãy", "Bắt đầu quá trình sửa sang"],
+            correct: 2,
+            desc: "Khi xương gãy, mạch máu đứt, tạo thành cục máu đông (Hematoma) cùng với các tế bào chết và mô xương bị phá hủy."
+        },
+        {
+            q: "Khối mô hạt hình thành quanh ổ gãy bao gồm những thành phần chủ yếu nào?",
+            a: ["Chỉ có tủy xương", "Tế bào sụn và mạch máu", "Tế bào liên kết (sợi) và mao mạch", "Chỉ có Huỷ cốt bào"],
+            correct: 2,
+            desc: "Sau khi dọn dẹp, khối mô hạt hình thành gồm nhiều tế bào liên kết, mao mạch, chuẩn bị cho việc hình thành can xơ-sụn."
+        },
+        {
+            q: "Can xơ-sụn (Callus) có nguồn gốc chủ yếu từ sự tăng sinh của tế bào nào?",
+            a: ["Tế bào xương trưởng thành", "Tế bào sinh sụn và tiền tạo cốt bào từ màng xương", "Tế bào máu", "Tế bào mỡ"],
+            correct: 1,
+            desc: "Màng xương phản ứng bằng cách tăng sinh các tiền tạo cốt bào (và tế bào sinh sụn) để tạo ra khối can xơ-sụn bao quanh ổ gãy."
+        },
+        {
+            q: "Quá trình cốt hóa của can xơ-sụn diễn ra bằng cả hai cơ chế (cốt hóa trong màng và trên mô hình sụn) nhằm mục đích gì?",
+            a: ["Để phục hồi hình dạng ban đầu", "Để làm cho xương nguyên phát cứng chắc hơn", "Để tạo cầu xương nối hai đầu xương một cách nhanh chóng", "Để hình thành ống Havers"],
+            correct: 2,
+            desc: "Việc sử dụng đồng thời cả hai cơ chế giúp tạo ra xương nguyên phát nhanh chóng, tạo thành cầu nối cơ học tạm thời giữa hai đầu xương gãy."
+        },
+        {
+            q: "Kết quả ban đầu của quá trình cốt hóa can xơ-sụn là sự hình thành của loại xương nào?",
+            a: ["Xương thứ phát (Xương lá)", "Xương đặc", "Xương nguyên phát (Xương lưới)", "Sụn trong"],
+            correct: 2,
+            desc: "Sản phẩm của quá trình cốt hóa đầu tiên luôn là xương nguyên phát (xương lưới), có các bè xương sắp xếp ngẫu nhiên."
+        },
+        {
+            q: "Giai đoạn **Sửa sang** (Remodeling) trong quá trình liền xương được thực hiện bởi sự hoạt động phối hợp của những tế bào nào?",
+            a: ["Tế bào sụn và Huỷ cốt bào", "Tạo cốt bào và Huỷ cốt bào", "Tế bào sinh xương và tế bào sợi", "Đại thực bào và tế bào xương"],
+            correct: 1,
+            desc: "Sửa sang là quá trình tiêu hủy xương cũ (Huỷ cốt bào) và tạo xương mới (Tạo cốt bào), thay thế xương nguyên phát bằng xương thứ phát."
+        },
+        {
+            q: "Đặc điểm của quá trình liền xương ở trẻ em so với người lớn theo tài liệu?",
+            a: ["Chậm hơn, cần can thiệp ngoại khoa nhiều hơn", "Nhanh hơn, khả năng hồi phục gần như hoàn toàn", "Tạo ra xương nguyên phát vĩnh viễn", "Không có giai đoạn sửa sang"],
+            correct: 1,
+            desc: "Ở trẻ em, xương gãy có khả năng hồi phục gần như hoàn toàn và quá trình liền xương diễn ra nhanh hơn so với người lớn."
+        },
+        {
+            q: "Loại mô nào sau đây được mô tả là có nguồn gốc từ Trung mô (Mesenchyme) trong phôi thai?",
+            a: ["Mô cơ", "Biểu mô", "Mô liên kết (Bao gồm Sụn và Xương)", "Mô thần kinh"],
+            correct: 2,
+            desc: "Tất cả các loại mô liên kết, bao gồm mô liên kết chính thức, mô sụn, mô xương và mô máu, đều có nguồn gốc từ Trung mô."
+        },
+        {
+            q: "Trong các yếu tố sau, yếu tố nào ảnh hưởng đến sự liền xương đã được đề cập trong tài liệu?",
+            a: ["Thói quen hút thuốc lá", "Tình trạng dinh dưỡng", "Tiếp xúc ánh nắng mặt trời", "Tập luyện thể chất cường độ cao"],
+            correct: 1,
+            desc: "Tình trạng dinh dưỡng là một yếu tố quan trọng được đề cập, cùng với tuổi, bệnh lý và nhiễm trùng, ảnh hưởng đến khả năng và tốc độ liền xương."
+        },
+        {
+            q: "Chức năng chính của xương (cấu trúc của cơ thể) là gì, theo mô tả trong tài liệu Mô Liên Kết?",
+            a: ["Chỉ để lưu trữ chất béo", "Là nơi sản xuất hormone", "Là bộ khung chống đỡ cơ thể", "Chỉ để bảo vệ các cơ quan nội tạng"],
+            correct: 2,
+            desc: "Mô xương và mô sụn được mô tả là 'bộ khung của cơ thể' trong tài liệu Mô Liên Kết."
+        },
+        // 5. Thêm các câu hỏi chi tiết
+        {
+            q: "Mô sụn có thể được phân loại dựa trên căn cứ nào?",
+            a: ["Mật độ chất căn bản", "Nguồn gốc phôi thai", "Thành phần sợi có trong chất căn bản", "Vị trí trong cơ thể"],
+            correct: 2,
+            desc: "Mô sụn được phân thành Sụn trong, Sụn xơ, Sụn chun tùy theo thành phần sợi (Collagen Type I, II, hoặc sợi chun) vùi trong chất căn bản."
+        },
+        {
+            q: "Lớp nào của màng xương (Periosteum) chứa các bó sợi collagen đâm xuyên vào xương (sợi Sharpey) để neo giữ màng xương?",
+            a: ["Lớp sinh cốt (Lớp trong)", "Lớp xơ (Lớp ngoài)", "Màng trong xương", "Ống Havers"],
+            correct: 1,
+            desc: "Lớp ngoài (lớp xơ) của màng xương là mô liên kết đặc, nơi các sợi collagen (Sharpey) giúp cố định màng xương vào mô xương bên dưới."
+        },
+        {
+            q: "Khi một Tạo cốt bào ngừng hoạt động tổng hợp chất nền và nằm yên trên bề mặt xương, nó được gọi là gì?",
+            a: ["Tế bào xương (Osteocyte)", "Huỷ cốt bào (Osteoclast)", "Tế bào sinh xương (Osteoprogenitor cell)", "Tế bào lót xương (Lining cell)"],
+            correct: 3,
+            desc: "Tế bào lót xương là Tạo cốt bào đã nghỉ ngơi. Nếu nó bị vùi vào chất nền đã khoáng hóa, nó sẽ trở thành Tế bào xương."
+        },
+        {
+            q: "Sự biệt hóa trực tiếp của tế bào trung mô thành Tạo cốt bào (mà không qua giai đoạn sụn) xảy ra ở loại xương nào?",
+            a: ["Xương dài", "Xương ở mặt khớp", "Xương vòm sọ", "Xương sườn"],
+            correct: 2,
+            desc: "Xương vòm sọ và xương hàm là những ví dụ điển hình của xương hình thành qua cốt hóa trong màng (từ trung mô trực tiếp thành xương)."
+        },
+        {
+            q: "Trong Hệ thống Havers, các lá xương đồng tâm bao quanh cấu trúc nào?",
+            a: ["Ống Volkmann", "Ống tủy", "Ống Havers (Haversian Canal)", "Hốc xương"],
+            correct: 2,
+            desc: "Đơn vị cơ bản của xương đặc là Hệ thống Havers, trong đó các lá xương xếp đồng tâm quanh một ống trung tâm là Ống Havers."
+        },
+        {
+            q: "Loại collagen nào là thành phần chủ yếu của chất căn bản sụn trong?",
+            a: ["Collagen Type I", "Collagen Type II", "Collagen Type III", "Collagen Type IV"],
+            correct: 1,
+            desc: "Sụn trong, loại sụn phổ biến nhất, chủ yếu được tạo thành từ các sợi collagen Type II nhỏ và khó thấy."
+        },
+        {
+            q: "Tế bào sụn ở vùng nào của băng sụn nối bị phá hủy, tạo ra các bè sụn canxi hóa đóng vai trò là khuôn?",
+            a: ["Vùng tăng sinh", "Vùng dự trữ", "Vùng sụn phì đại", "Vùng cốt hóa"],
+            correct: 2,
+            desc: "Tế bào sụn ở vùng phì đại chết đi, để lại khung xương sụn canxi hóa để Tạo cốt bào bám vào và tạo xương mới (vùng cốt hóa)."
+        },
+        {
+            q: "Chức năng chính của mô sụn trong ở khí quản và phế quản là gì?",
+            a: ["Cung cấp độ đàn hồi cao", "Chịu lực kéo căng", "Đảm bảo sự cứng rắn để giữ ống khí mở", "Tạo ra tế bào sụn mới liên tục"],
+            correct: 2,
+            desc: "Vòng sụn trong ở khí quản có vai trò chống đỡ, giữ cho đường dẫn khí không bị xẹp và luôn mở."
+        },
+        {
+            q: "Mô xương có thể được phân loại thành Xương đặc và Xương xốp dựa trên căn cứ nào?",
+            a: ["Kích thước xương", "Hình dạng xương", "Cấu trúc vi thể (sự có mặt của Hệ thống Havers)", "Nguồn gốc cốt hóa"],
+            correct: 2,
+            desc: "Xương đặc có Hệ thống Havers hoàn chỉnh, trong khi xương xốp được tạo thành từ các bè xương, không có Hệ thống Havers."
+        },
+        {
+            q: "Tế bào nào có vai trò quan trọng trong việc **giải phóng các yếu tố tăng trưởng** từ chất nền xương trong quá trình sửa sang (Remodeling)?",
+            a: ["Tế bào xương", "Tạo cốt bào", "Huỷ cốt bào", "Tế bào sinh xương"],
+            correct: 2,
+            desc: "Huỷ cốt bào phá hủy chất nền xương, giải phóng các yếu tố tăng trưởng đã được tích trữ trong chất nền, kích thích sự tạo xương mới của Tạo cốt bào."
+        }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    const userAnswers = new Array(quizData.length).fill(null);
+    let isSubmitted = false;
+
+    // DOM Elements
+    const quizContainer = document.getElementById('questions-container');
+    const navGrid = document.getElementById('nav-grid');
+    const scoreText = document.getElementById('score-text');
+    const scoreBar = document.getElementById('score-bar');
+    const scoreMessage = document.getElementById('score-message');
+    const resultArea = document.getElementById('result-area');
+    const submitBtn = document.getElementById('submit-btn');
+    const resetBtn = document.getElementById('reset-btn');
+
+    // Initialize
+    function init() {
+        renderQuestions();
+        renderNav();
+    }
+
+    function renderQuestions() {
+        quizContainer.innerHTML = quizData.map((item, index) => `
+            <div class="question-item" id="q-${index}">
+                <div class="q-text">Câu ${index + 1}: ${item.q}</div>
+                <div class="options-grid">
+                    ${item.a.map((opt, i) => `
+                        <div class="option-btn" onclick="selectOption(${index}, ${i})" id="opt-${index}-${i}">
+                            <div class="letter">${String.fromCharCode(65 + i)}</div>
+                            <div>${opt}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function renderNav() {
+        navGrid.innerHTML = quizData.map((_, index) => `
+            <a href="#q-${index}" class="nav-item" id="nav-${index}">
+                ${index + 1}
+            </a>
+        `).join('');
+    }
+
+    // Logic
+    window.selectOption = (qIndex, oIndex) => {
+        if (isSubmitted) return;
+        
+        userAnswers[qIndex] = oIndex;
+        
+        // Update UI
+        document.querySelectorAll(`#q-${qIndex} .option-btn`).forEach(btn => btn.classList.remove('selected'));
+        document.getElementById(`opt-${qIndex}-${oIndex}`).classList.add('selected');
+        
+        // Update Nav
+        document.getElementById(`nav-${qIndex}`).classList.add('answered');
+    };
+
+    window.submitQuiz = () => {
+        const answeredCount = userAnswers.filter(a => a !== null).length;
+        if (answeredCount < quizData.length) {
+            if (!confirm(`Bạn mới trả lời ${answeredCount}/${quizData.length} câu. Bạn có chắc chắn muốn nộp bài?`)) {
+                return;
+            }
+        } else {
+            if (!confirm('Bạn có chắc chắn muốn nộp bài và xem kết quả?')) return;
+        }
+        
+        isSubmitted = true;
+        score = 0;
+        
+        // Check answers
+        userAnswers.forEach((ans, index) => {
+            const correct = quizData[index].correct;
+            const navItem = document.getElementById(`nav-${index}`);
+            const qItem = document.getElementById(`q-${index}`);
+
+            // Create and append explanation
+            const exp = document.createElement('div');
+            exp.className = 'explanation';
+            exp.id = `exp-${index}`;
+            exp.innerHTML = `<strong>Giải thích:</strong> ${quizData[index].desc}`;
+            
+            const toggleBtn = document.createElement('button');
+            toggleBtn.className = 'toggle-exp-btn';
+            toggleBtn.innerHTML = '<i class="far fa-lightbulb"></i> Xem giải thích';
+            toggleBtn.onclick = () => {
+                const isHidden = exp.style.display === 'none' || exp.style.display === '';
+                exp.style.display = isHidden ? 'block' : 'none';
+                toggleBtn.innerHTML = isHidden ? '<i class="fas fa-eye-slash"></i> Ẩn giải thích' : '<i class="far fa-lightbulb"></i> Xem giải thích';
+            };
+            qItem.appendChild(toggleBtn);
+            qItem.appendChild(exp);
+
+
+            // Highlight options
+            const options = document.querySelectorAll(`#q-${index} .option-btn`);
+            
+            options[correct].classList.add('correct');
+            
+            if (ans === correct) {
+                score++;
+                navItem.classList.add('correct');
+                navItem.classList.remove('answered');
+            } else {
+                navItem.classList.add('incorrect');
+                navItem.classList.remove('answered');
+                if (ans !== null) {
+                    options[ans].classList.add('incorrect');
+                }
+            }
+            
+            // Disable clicks
+            options.forEach(btn => btn.classList.add('disabled'));
+        });
+
+        // Show Results
+        const percent = (score / quizData.length) * 100;
+        scoreText.textContent = `${score}/${quizData.length}`;
+        scoreBar.style.width = `${percent}%`;
+        
+        if (percent === 100) scoreMessage.textContent = "Tuyệt vời! Bạn đã hoàn thành xuất sắc toàn bộ bài kiểm tra về Mô Sụn và Mô Xương! 🎉";
+        else if (percent >= 80) scoreMessage.textContent = "Rất xuất sắc! Bạn đã nắm vững kiến thức chuyên sâu. 💪";
+        else if (percent >= 60) scoreMessage.textContent = "Khá tốt! Hãy xem lại các câu sai, đặc biệt là phần cốt hóa và cấu tạo vi thể. 👍";
+        else scoreMessage.textContent = "Cần cố gắng hơn! Hãy đọc kỹ lại tài liệu và xem phần giải thích nhé. 🤓";
+
+        resultArea.style.display = 'block';
+        submitBtn.style.display = 'none';
+        resetBtn.style.display = 'block';
+        
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.resetQuiz = () => {
+        if (!confirm('Làm lại bài thi sẽ xóa hết kết quả cũ và tất cả câu trả lời của bạn?')) return;
+        isSubmitted = false;
+        userAnswers.fill(null);
+        score = 0;
+        
+        // Reset UI
+        renderQuestions();
+        renderNav();
+        resultArea.style.display = 'none';
+        submitBtn.style.display = 'block';
+        resetBtn.style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // Start
+    document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>
